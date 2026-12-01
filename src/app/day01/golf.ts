@@ -6,7 +6,7 @@ const M = ([a, b, c]: Pos3) => a * b * c;
 const N = () => new Map<number, number>();
 const B = (m = N()) =>
 	L.forEach((id) => void m.set(id, m.getOrInsert(id, 0) + 1));
-const C = (m = N()) => [B(m)].map(() => [...m.entries()])[0]!;
+const C = (m = N()) => [B(m)].map(() => [...m.entries()])[0] ?? [];
 
 export default defineAocModule({
 	day: 1,
