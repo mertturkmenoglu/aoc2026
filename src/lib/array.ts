@@ -1,3 +1,5 @@
+import type { Pair } from "./types";
+
 /**
  * Create an array with length `n` and fill with `0`.
  * @param n is the array length.
@@ -133,4 +135,8 @@ export function sum(arr: number[]): number {
 	}
 
 	return counter;
+}
+
+export function cartesian<T, U>(left: T[], right: U[]) {
+	return left.flatMap((a) => right.map((b) => [a, b] as Pair<T, U>));
 }
