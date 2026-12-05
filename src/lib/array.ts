@@ -140,3 +140,19 @@ export function sum(arr: number[]): number {
 export function cartesian<T, U>(left: T[], right: U[]) {
 	return left.flatMap((a) => right.map((b) => [a, b] as Pair<T, U>));
 }
+
+export function zip<T, U>(arr1: T[], arr2: U[]): [T, U][] {
+	const result: [T, U][] = [];
+	const l = Math.min(arr1.length, arr2.length);
+
+	for (let i = 0; i < l; i++) {
+		const a = arr1[i];
+		const b = arr2[i];
+
+		if (a !== undefined && b !== undefined) {
+			result.push([a, b]);
+		}
+	}
+
+	return result;
+}
