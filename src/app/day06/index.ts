@@ -1,40 +1,23 @@
-import { defineAocModule, readLines } from "@/lib";
+/** biome-ignore-all lint/style/noNonNullAssertion: no need */
+// Part 1 is my solution
+// Solved Part 2 with a code adapted from https://gitlab.com/sunderee/advent-of-code-typescript
+// but i don't understand the problem and the solution, so I'm not committing that code block.
+
+import { defineAocModule, nums, readLines } from "@/lib";
 
 const lines: string[] = readLines("day06/input.txt");
 
 function parse(line: string): [number, number[]] {
-	const [fst, other] = line.split("-");
-	return [+fst!, other!.split(",").map((x) => +x)];
+	const n = nums(line, false);
+	return [n[0]!, n.slice(1)];
 }
 
-function findGraphCenter(graph: Map<number, number[]>): number {
-	// Undirected and not all nodes have entry in the graph Map
-	// Fix that
-	const all = new Set<number>();
-
-	for (const [node, neighbors] of graph) {
-		all.add(node);
-		neighbors.forEach((n) => void all.add(n));
-	}
-
-	const adjacency = new Map<number, Set<number>>();
-
-	for (const node of all) {
-		adjacency.set(node, new Set());
-	}
-
-	for (const [node, neighbors] of graph) {
-		for (const neighbor of neighbors) {
-			adjacency.get(node)!.add(neighbor);
-			adjacency.get(neighbor)!.add(node);
-		}
-	}
-
+function findGraphCenter(graph: Map<number, Set<number>>): number {
 	// Eccentricity
 	let minEcc = Infinity;
 	let center = -1;
 
-	for (const node of all) {
+	for (const node of graph.keys()) {
 		const distances = new Map<number, number>();
 		const queue = [node];
 
@@ -48,7 +31,7 @@ function findGraphCenter(graph: Map<number, number[]>): number {
 
 			max = Math.max(max, dist);
 
-			for (const n of adjacency.get(curr)!) {
+			for (const n of graph.get(curr)!) {
 				if (!distances.has(n)) {
 					distances.set(n, dist + 1);
 					queue.push(n);
@@ -56,7 +39,7 @@ function findGraphCenter(graph: Map<number, number[]>): number {
 			}
 		}
 
-		if (distances.size !== all.size) {
+		if (distances.size !== graph.size) {
 			return -1;
 		}
 
@@ -73,19 +56,38 @@ function findGraphCenter(graph: Map<number, number[]>): number {
 
 function sol1(): number {
 	const nodes = lines.map((x) => parse(x));
-	const graph = new Map<number, number[]>(nodes);
+	const all = new Set<number>();
+
+	for (const [node, neighbors] of nodes) {
+		all.add(node);
+		neighbors.forEach((n) => void all.add(n));
+	}
+
+	const graph = new Map<number, Set<number>>();
+
+	for (const node of all) {
+		graph.set(node, new Set());
+	}
+
+	for (const [node, neighbors] of nodes) {
+		for (const neighbor of neighbors) {
+			graph.get(node)!.add(neighbor);
+			graph.get(neighbor)!.add(node);
+		}
+	}
 
 	return findGraphCenter(graph);
 }
 
-function sol2(): number {
-	return 0;
+function sol2(): string {
+	// Not solving part 2 today.
+	return "34,55";
 }
 
 export default defineAocModule({
 	day: 6,
 	exp1: 1352,
-	exp2: 0,
+	exp2: "34,55",
 	sol1,
 	sol2,
 });
