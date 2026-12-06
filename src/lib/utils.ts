@@ -186,8 +186,9 @@ export function posMul(p: Pos, scalar: number): Pos {
  * @param s is the string
  * @returns number array
  */
-export function nums(s: string): number[] {
-	return [...s.matchAll(/-?\d+/g)].map((x) => +x[0]);
+export function nums(s: string, neg = true): number[] {
+	const regex = neg ? /-?\d+/g : /\d+/g;
+	return [...s.matchAll(regex)].map((x) => +x[0]);
 }
 
 export function dist3([x1, y1, z1]: Pos3, [x2, y2, z2]: Pos3): number {
