@@ -2,56 +2,51 @@ import { defineAocModule, type Pos, posAdd, readLines } from "@/lib";
 
 const lines: string[] = readLines("day07/input.txt");
 
+const reExact = /^(\w+)\sis\sat\s(\d+),(\d+)$/;
+const reRelative = /^(\w+)\sis\s([-+]\d+),([-+]\d+)\sfrom\s(\w+)$/;
+const reBetween = /^(\w+)\sis\sbetween\s(\w+)\sand\s(\w+)/;
+
 type Loc = {
 	label: string;
-	typ: "exact" | "between" | "relative";
-	pos?: Pos;
-	between?: [string, string];
-	relative?: {
-		to: string;
-		diff: Pos;
-	};
-};
-
-function getNums(s: string): number[] {
-	return [...s.matchAll(/-?\+?\d+/g)].map((x) => +x[0]);
-}
+} & (
+	| { typ: "exact"; pos: Pos }
+	| { typ: "between"; between: [string, string] }
+	| { typ: "relative"; relative: { to: string; diff: Pos } }
+);
 
 function parse(line: string): Loc {
-	const parts = line.split(" ");
-	const label = parts[0]!;
+	const exact = line.match(reExact);
+	const relative = line.match(reRelative);
+	const between = line.match(reBetween);
 
-	if (line.includes("is at")) {
-		const v = getNums(line);
+	const match = exact || relative || between;
+
+	if (match === null) throw new Error("Invalid format");
+
+	if (exact !== null) {
 		return {
-			label,
+			label: match[1]!,
 			typ: "exact",
-			pos: [v[0]!, v[1]!],
+			pos: [+match[2]!, +match[3]!],
 		};
 	}
 
-	if (line.includes("from")) {
-		const v = getNums(line);
-		const last = parts.at(-1)!;
-
+	if (relative !== null) {
 		return {
-			label,
+			label: match[1]!,
 			typ: "relative",
 			relative: {
-				to: last,
-				diff: [v[0]!, v[1]!],
+				to: match[4]!,
+				diff: [+match[2]!, +match[3]!],
 			},
 		};
 	}
 
-	if (line.includes("between")) {
-		const fst = parts.at(-3)!;
-		const snd = parts.at(-1)!;
-
+	if (between !== null) {
 		return {
-			label,
+			label: match[1]!,
 			typ: "between",
-			between: [fst, snd],
+			between: [match[2]!, match[3]!],
 		};
 	}
 
@@ -63,23 +58,23 @@ function tryInsert(graph: Map<string, Pos>, instructions: Loc[]): Set<string> {
 
 	for (const ins of instructions) {
 		if (ins.typ === "exact") {
-			graph.set(ins.label, ins.pos!);
+			graph.set(ins.label, ins.pos);
 			labels.add(ins.label);
 		}
 
 		if (ins.typ === "relative") {
-			const to = ins.relative!.to;
+			const to = ins.relative.to;
 
 			if (graph.has(to)) {
 				const toLoc = graph.get(to)!;
-				const pos = posAdd(toLoc, ins.relative!.diff);
+				const pos = posAdd(toLoc, ins.relative.diff);
 				graph.set(ins.label, pos);
 				labels.add(ins.label);
 			}
 		}
 
 		if (ins.typ === "between") {
-			const [a, b] = ins.between!;
+			const [a, b] = ins.between;
 
 			if (graph.has(a) && graph.has(b)) {
 				const [ax, ay] = graph.get(a)!;
