@@ -1,4 +1,5 @@
 import {
+	cardinalCoefs,
 	defineAocModule,
 	type Matrix,
 	Mtr,
@@ -11,54 +12,15 @@ const m = readAsMatrix("day09/input.txt");
 
 function tryReplacing(m: Matrix<string>, pos: Pos): boolean {
 	const possibilities = new Set<string>();
-
-	const north = Mtr.$at(m, posAdd(pos, [-1, 0]));
-	const east = Mtr.$at(m, posAdd(pos, [0, 1]));
-	const south = Mtr.$at(m, posAdd(pos, [1, 0]));
-	const west = Mtr.$at(m, posAdd(pos, [0, -1]));
-
-	// Is corner?
-	if (north === undefined && west === undefined) {
-		// North west corner
-		Mtr.set(m, pos, "F");
-		return true;
-	}
-
-	if (north === undefined && east === undefined) {
-		// North east corner
-		Mtr.set(m, pos, "7");
-		return true;
-	}
-
-	if (south === undefined && west === undefined) {
-		// South west corner
-		Mtr.set(m, pos, "L");
-		return true;
-	}
-
-	if (south === undefined && east === undefined) {
-		// South east corner
-		Mtr.set(m, pos, "J");
-		return true;
-	}
+	const [east, south, west, north] = cardinalCoefs.map((c) =>
+		Mtr.$at(m, posAdd(pos, c)),
+	);
 
 	// Can it be a `|` symbol?
-	if (
-		north !== undefined &&
-		north !== "-" &&
-		north !== "L" &&
-		north !== "J" &&
-		north !== "#"
-	) {
-		if (
-			south !== undefined &&
-			south !== "-" &&
-			south !== "F" &&
-			south !== "7" &&
-			south !== "#"
-		) {
-			if (!["-", "7", "J"].some((x) => x === east)) {
-				if (!["-", "F", "L"].some((x) => x === west)) {
+	if (north !== undefined && !"-LJ#".includes(north)) {
+		if (south !== undefined && !"-F7#".includes(south)) {
+			if (east === undefined || !"-7J".includes(east)) {
+				if (west === undefined || !"-FL".includes(west)) {
 					possibilities.add("|");
 				}
 			}
@@ -66,22 +28,10 @@ function tryReplacing(m: Matrix<string>, pos: Pos): boolean {
 	}
 
 	// Can it be a `-` symbol?
-	if (
-		east !== undefined &&
-		east !== "|" &&
-		east !== "F" &&
-		east !== "L" &&
-		east !== "#"
-	) {
-		if (
-			west !== undefined &&
-			west !== "|" &&
-			west !== "J" &&
-			west !== "7" &&
-			west !== "#"
-		) {
-			if (!["|", "7", "F"].some((x) => x === north)) {
-				if (!["|", "J", "L"].some((x) => x === south)) {
+	if (east !== undefined && !"|FL#".includes(east)) {
+		if (west !== undefined && !"|J7#".includes(west)) {
+			if (north === undefined || !"|7F".includes(north)) {
+				if (south === undefined || !"|JL".includes(south)) {
 					possibilities.add("-");
 				}
 			}
@@ -89,22 +39,10 @@ function tryReplacing(m: Matrix<string>, pos: Pos): boolean {
 	}
 
 	// Can it be a `F` symbol?
-	if (north !== "|" && north !== "F" && north !== "7") {
-		if (
-			south !== "-" &&
-			south !== "#" &&
-			south !== "F" &&
-			south !== "7" &&
-			south !== undefined
-		) {
-			if (west !== "-" && west !== "F" && west !== "L") {
-				if (
-					east !== "|" &&
-					east !== "F" &&
-					east !== "L" &&
-					east !== "#" &&
-					east !== undefined
-				) {
+	if (north === undefined || !"|F7".includes(north)) {
+		if (south !== undefined && !"-#F7".includes(south)) {
+			if (west === undefined || !"-FL".includes(west)) {
+				if (east !== undefined && !"|FL#".includes(east)) {
 					possibilities.add("F");
 				}
 			}
@@ -112,22 +50,10 @@ function tryReplacing(m: Matrix<string>, pos: Pos): boolean {
 	}
 
 	// Can it be a `7` symbol?
-	if (north !== "|" && north !== "F" && north !== "7") {
-		if (
-			south !== "-" &&
-			south !== "#" &&
-			south !== "F" &&
-			south !== "7" &&
-			south !== undefined
-		) {
-			if (
-				west !== "|" &&
-				west !== "7" &&
-				west !== "J" &&
-				west !== "#" &&
-				west !== undefined
-			) {
-				if (east !== "-" && east !== "7" && east !== "J") {
+	if (north === undefined || !"|F7".includes(north)) {
+		if (south !== undefined && !"-#F7".includes(south)) {
+			if (west !== undefined && !"|7J#".includes(west)) {
+				if (east === undefined || !"-7J".includes(east)) {
 					possibilities.add("7");
 				}
 			}
@@ -135,22 +61,10 @@ function tryReplacing(m: Matrix<string>, pos: Pos): boolean {
 	}
 
 	// Can it be a `L` symbol?
-	if (
-		north !== "#" &&
-		north !== "-" &&
-		north !== "L" &&
-		north !== "J" &&
-		north !== undefined
-	) {
-		if (south !== "|" && south !== "L" && south !== "J") {
-			if (west !== "-" && west !== "F" && west !== "L") {
-				if (
-					east !== "#" &&
-					east !== "|" &&
-					east !== "F" &&
-					east !== "L" &&
-					east !== undefined
-				) {
+	if (north !== undefined && !"#-LJ".includes(north)) {
+		if (south === undefined || !"|LJ".includes(south)) {
+			if (west === undefined || !"-FL".includes(west)) {
+				if (east !== undefined && !"#|FL".includes(east)) {
 					possibilities.add("L");
 				}
 			}
@@ -158,22 +72,10 @@ function tryReplacing(m: Matrix<string>, pos: Pos): boolean {
 	}
 
 	// Can it be a `J` symbol?
-	if (
-		north !== "#" &&
-		north !== "-" &&
-		north !== "L" &&
-		north !== "J" &&
-		north !== undefined
-	) {
-		if (south !== "|" && south !== "L" && south !== "J") {
-			if (
-				west !== "#" &&
-				west !== "|" &&
-				west !== "7" &&
-				west !== "J" &&
-				west !== undefined
-			) {
-				if (east !== "-" && east !== "7" && east !== "J") {
+	if (north !== undefined && !"#-LJ".includes(north)) {
+		if (south === undefined || !"|LJ".includes(south)) {
+			if (west !== undefined && !"#|7J".includes(west)) {
+				if (east === undefined || !"-7J".includes(east)) {
 					possibilities.add("J");
 				}
 			}
@@ -209,13 +111,7 @@ function sol1(): number {
 		let noOfReplaced = 0;
 
 		Mtr.forEach(m, (v, pos) => {
-			if (v === ".") {
-				const replaced = tryReplacing(m, pos);
-
-				if (replaced) {
-					noOfReplaced++;
-				}
-			}
+			if (v === "." && tryReplacing(m, pos)) noOfReplaced++;
 		});
 
 		if (noOfReplaced === 0) {
