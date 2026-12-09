@@ -189,10 +189,6 @@ function tryReplacing(m: Matrix<string>, pos: Pos): boolean {
 }
 
 function calculateCost(v: string, pos: Pos): number {
-	if (v === "#" || v === ".") {
-		return 0;
-	}
-
 	// base costs
 	const map = new Map<string, number>([
 		["|", 2],
@@ -209,25 +205,20 @@ function calculateCost(v: string, pos: Pos): number {
 }
 
 function sol1(): number {
-	let i = 0;
-
-	while (true && i < 10_000) {
-		i++;
-
-		let noOfBroken = 0;
+	while (true) {
+		let noOfReplaced = 0;
 
 		Mtr.forEach(m, (v, pos) => {
 			if (v === ".") {
-				noOfBroken++;
 				const replaced = tryReplacing(m, pos);
 
 				if (replaced) {
-					noOfBroken--;
+					noOfReplaced++;
 				}
 			}
 		});
 
-		if (noOfBroken <= 0) {
+		if (noOfReplaced === 0) {
 			break;
 		}
 	}
@@ -238,10 +229,6 @@ function sol1(): number {
 		cost += calculateCost(v, pos);
 	});
 
-	// const str = m.map((line) => line.join("")).join("\n");
-
-	// fs.writeFileSync("/home/mert/codes/aoc2026/src/app/day09/tmp.txt", str);
-
 	return cost;
 }
 
@@ -251,7 +238,7 @@ function sol2(): number {
 
 export default defineAocModule({
 	day: 9,
-	exp1: 0,
+	exp1: 8_026_956_382,
 	exp2: 0,
 	sol1,
 	sol2,
