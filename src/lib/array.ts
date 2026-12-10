@@ -137,6 +137,16 @@ export function sum(arr: number[]): number {
 	return counter;
 }
 
+export function prod(arr: number[]): number {
+	let acc = 1;
+
+	for (const el of arr) {
+		acc *= el;
+	}
+
+	return acc;
+}
+
 export function cartesian<T, U>(left: T[], right: U[]) {
 	return left.flatMap((a) => right.map((b) => [a, b] as Pair<T, U>));
 }

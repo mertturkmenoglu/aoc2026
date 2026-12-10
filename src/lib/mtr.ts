@@ -119,6 +119,30 @@ export function find<T>(m: Matrix<T>, v: T): Pos | null {
 }
 
 /**
+ * Try to find all the positions [row, col] that satisfy the predicate
+ * @param m is the matrix
+ * @param pred is the predicate
+ * @returns `Pos` array
+ */
+export function findAll<T>(
+	m: Matrix<T>,
+	pred: (v: T, pos: Pos) => boolean,
+): Pos[] {
+	const positions: Pos[] = [];
+	const [r, c] = dims(m);
+
+	for (let i = 0; i < r; i++) {
+		for (let j = 0; j < c; j++) {
+			if (pred(m[i]![j]!, [i, j])) {
+				positions.push([i, j]);
+			}
+		}
+	}
+
+	return positions;
+}
+
+/**
  * Check if the given value `v` is on the matrix `m`
  * @param m is the matrix
  * @param v is the value to search
