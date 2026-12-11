@@ -191,6 +191,11 @@ export function nums(s: string, neg = true): number[] {
 	return [...s.matchAll(regex)].map((x) => +x[0]);
 }
 
+export function numsAsBigInt(s: string, neg = true): bigint[] {
+	const regex = neg ? /-?\d+/g : /\d+/g;
+	return [...s.matchAll(regex)].map((x) => BigInt(x[0]));
+}
+
 export function dist3([x1, y1, z1]: Pos3, [x2, y2, z2]: Pos3): number {
 	const x = (x1 - x2) ** 2;
 	const y = (y1 - y2) ** 2;
