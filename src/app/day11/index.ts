@@ -2,33 +2,43 @@ import { defineAocModule, numsAsBigInt, readLines } from "@/lib";
 
 const lines: string[] = readLines("day11/input.txt");
 
-function operate(acc: bigint, line: string): bigint {
-	const isAdd = line.includes("+");
-	const isCond = line.includes("if");
-	const isLt = line.includes("<");
+function parse(
+	line: string,
+): [boolean, bigint, "<" | ">" | null, bigint | null] {
 	const nums = numsAsBigInt(line);
 
-	if (!isCond) {
+	return [
+		line.includes("+"),
+		nums[0]!,
+		line.includes("if") ? (line.includes("<") ? "<" : ">") : null,
+		nums[1] ?? null,
+	];
+}
+
+function operate(acc: bigint, line: string): bigint {
+	const [isAdd, fst, cond, snd] = parse(line);
+
+	if (cond === null) {
 		if (isAdd) {
-			acc = acc + nums[0]!;
+			acc = acc + fst;
 		} else {
-			acc = nums[0]! - acc;
+			acc = fst - acc;
 		}
 	} else {
-		if (isLt) {
-			if (acc < nums[1]!) {
+		if (cond === "<") {
+			if (acc < snd!) {
 				if (isAdd) {
-					acc = acc + nums[0]!;
+					acc = acc + fst;
 				} else {
-					acc = nums[0]! - acc;
+					acc = fst - acc;
 				}
 			}
 		} else {
-			if (acc > nums[1]!) {
+			if (acc > snd!) {
 				if (isAdd) {
-					acc = acc + nums[0]!;
+					acc = acc + fst;
 				} else {
-					acc = nums[0]! - acc;
+					acc = fst - acc;
 				}
 			}
 		}
@@ -53,7 +63,7 @@ function sol2(): number {
 
 export default defineAocModule({
 	day: 11,
-	exp1: 0,
+	exp1: 223195049n,
 	exp2: 0,
 	sol1,
 	sol2,
