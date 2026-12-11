@@ -1,5 +1,6 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: Array indices are checked */
-import type { Range } from "./types";
+import { BI } from ".";
+import type { Range, TRange } from "./types";
 
 export function merge(ranges: Range[]): Range[] {
 	const sorted = ranges.sort((a, b) => a[0] - b[0]);
@@ -19,6 +20,25 @@ export function merge(ranges: Range[]): Range[] {
 		}
 
 		merged.push([start, end]);
+	}
+
+	return merged;
+}
+
+export function mergeBigint(ranges: TRange<bigint>[]): TRange<bigint>[] {
+	const merged: TRange<bigint>[] = [];
+	const sorted = ranges.toSorted(BI.cmpRange);
+
+	for (const [lo, hi] of sorted) {
+		if (lo > hi) continue;
+
+		const last = merged.at(-1);
+
+		if (last !== undefined && lo <= last[1] + 1n) {
+			merged[merged.length - 1] = [last[0], BI.max(hi, last[1])];
+		} else {
+			merged.push([lo, hi]);
+		}
 	}
 
 	return merged;

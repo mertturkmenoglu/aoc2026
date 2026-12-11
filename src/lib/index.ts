@@ -1,5 +1,6 @@
 export * as Arr from "./array";
 export * from "./bfs";
+export * as BI from "./bi";
 export * as Graph from "./graph";
 export * from "./measure";
 export * from "./module";
