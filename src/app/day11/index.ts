@@ -18,31 +18,11 @@ function parse(
 function operate(acc: bigint, line: string): bigint {
 	const [isAdd, fst, cond, snd] = parse(line);
 
-	if (cond === null) {
-		if (isAdd) {
-			acc = acc + fst;
-		} else {
-			acc = fst - acc;
-		}
-	} else {
-		if (cond === "<") {
-			if (acc < snd!) {
-				if (isAdd) {
-					acc = acc + fst;
-				} else {
-					acc = fst - acc;
-				}
-			}
-		} else {
-			if (acc > snd!) {
-				if (isAdd) {
-					acc = acc + fst;
-				} else {
-					acc = fst - acc;
-				}
-			}
-		}
+	if ((cond === "<" && !(acc < snd!)) || (cond === ">" && !(acc > snd!))) {
+		return acc;
 	}
+
+	acc = isAdd ? acc + fst : fst - acc;
 
 	return acc;
 }
