@@ -1,7 +1,7 @@
-import { defineAocModule, numsAsBigInt, readLines } from "@/lib";
+import { BI, defineAocModule, numsAsBigInt, Range, readLines } from "@/lib";
 
 type B = [bigint, bigint];
-const lines: string[] = readLines("day11/input.txt");
+const lines = readLines("day11/input.txt");
 
 function parse(
 	line: string,
@@ -34,30 +34,6 @@ function sol1(): bigint {
 	}, 2026n);
 }
 
-const bigIntMax = (...args: bigint[]) => args.reduce((m, e) => (e > m ? e : m));
-const bigIntMin = (...args: bigint[]) => args.reduce((m, e) => (e < m ? e : m));
-
-function merge(ranges: B[]): B[] {
-	const merged: B[] = [];
-	const sorted = ranges.toSorted((a, b) =>
-		a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0,
-	);
-
-	for (const [lo, hi] of sorted) {
-		if (lo > hi) continue;
-
-		const last = merged.at(-1);
-
-		if (last !== undefined && lo <= last[1] + 1n) {
-			merged[merged.length - 1] = [last[0], bigIntMax(hi, last[1])];
-		} else {
-			merged.push([lo, hi]);
-		}
-	}
-
-	return merged;
-}
-
 function sol2(): bigint {
 	let ranges: B[] = [[2026n, 2026n]];
 
@@ -65,15 +41,7 @@ function sol2(): bigint {
 		const preds: B[] = [];
 
 		for (const [lo, hi] of ranges) {
-			let [a, b] = [0n, 0n];
-
-			if (isAdd) {
-				a = lo - x;
-				b = hi - x;
-			} else {
-				a = x - hi;
-				b = x - lo;
-			}
+			const [a, b] = isAdd ? [lo - x, hi - x] : [x - hi, x - lo];
 
 			if (cond === null) {
 				preds.push([a, b]);
@@ -81,25 +49,18 @@ function sol2(): bigint {
 			}
 
 			if (cond === "<") {
-				preds.push([a, bigIntMin(b, y! - 1n)]);
-				preds.push([bigIntMax(lo, y!), hi]);
+				preds.push([a, BI.min(b, y! - 1n)]);
+				preds.push([BI.max(lo, y!), hi]);
 			} else {
-				preds.push([bigIntMax(a, y! + 1n), b]);
-				preds.push([lo, bigIntMin(hi, y!)]);
+				preds.push([BI.max(a, y! + 1n), b]);
+				preds.push([lo, BI.min(hi, y!)]);
 			}
 		}
 
-		ranges = merge(preds);
+		ranges = Range.mergeBigint(preds);
 	}
 
-	let acc = 0n;
-	console.log(ranges.length);
-
-	for (const [lo, hi] of ranges) {
-		acc += hi - lo + 1n;
-	}
-
-	return acc;
+	return ranges.reduce((acc, [lo, hi]) => acc + hi - lo + 1n, 0n);
 }
 
 export default defineAocModule({
